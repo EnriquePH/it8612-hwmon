@@ -15,7 +15,7 @@ SHELL := bash
 # $(call step,NAME,VAR): run the command in VAR, or say it does not apply
 # (the variable name is passed, not the command: commands contain commas)
 define step
-	@$(if $(strip $($(2))),echo "→ $(1)" && $($(2)),echo "$(1): no aplica en este proyecto")
+	@$(if $(strip $($(2))),echo "→ $(1)" && $($(2)),echo "$(1): no aplica")
 endef
 
 help: ## List the targets
