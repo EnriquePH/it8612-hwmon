@@ -4,13 +4,9 @@
 
 # it8612 — Linux hwmon driver for the ITE IT8612E
 
-[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
-[![Platform: Linux](https://img.shields.io/badge/platform-Linux-informational?logo=linux&logoColor=white)](https://docs.kernel.org/hwmon/)
-[![Tested on kernel 6.12](https://img.shields.io/badge/tested%20on-kernel%206.12-success)](#tested-hardware)
-[![DKMS](https://img.shields.io/badge/DKMS-supported-success)](#build-and-install)
-[![Chip ID 0x8612](https://img.shields.io/badge/chip%20ID-0x8612-lightgrey)](#the-chip)
-[![Read-only](https://img.shields.io/badge/access-read--only-brightgreen)](#safety)
 [![build](https://github.com/EnriquePH/it8612-hwmon/actions/workflows/build.yml/badge.svg)](https://github.com/EnriquePH/it8612-hwmon/actions/workflows/build.yml)
+[![Tested on kernel 6.12](https://img.shields.io/badge/tested%20on-kernel%206.12-blue)](#tested-hardware)
+[![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
 A small, **read-only** Linux kernel module that reads the temperatures and fan
 speeds of the ITE **IT8612E** Super I/O chip, which no Linux driver supports.

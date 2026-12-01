@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The README shows three badges (build, tested kernel, licence).
+
 ## [0.3.1] - 2026-11-27
 
 ### Changed
