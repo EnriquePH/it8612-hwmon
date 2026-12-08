@@ -9,6 +9,20 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - The README shows three badges (build, tested kernel, licence).
+- A fan whose counter changes on every one of the three reads returns `-EAGAIN` instead of a value
+  that may mix two counts.
+- The temperature register is read as a raw byte: `0x80` (no sensor) is checked before it is taken
+  as a signed value.
+- `make dkms-install` removes other versions only after the new one has installed, and can be run
+  again for the same version (it no longer fails in `dkms add`).
+- `make release` rejects a version that is not `x.y.z`, also sets it in `CITATION.cff` and checks
+  that every file has it.
+- CONTRIBUTING asks for the driver and kernel versions and the log of a reload.
+- README: `ignore_resource_conflict` only skips the ACPI check; the ports must still be free.
+
+### Added
+
+- `make dkms-purge` removes every version of the module from DKMS.
 
 ## [0.3.1] - 2026-11-27
 

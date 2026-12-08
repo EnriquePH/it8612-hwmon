@@ -8,7 +8,15 @@ way to know whether the register map holds beyond the one tested board.
 Open an issue with:
 
 - the board or computer model and BIOS version (`sudo dmidecode -t baseboard -t bios`);
-- the output of `sensors` and of `sudo dmesg | grep -i it8612`;
+- the driver version (`cat /sys/module/it8612/version`) and the kernel version (`uname -r`);
+- the output of `sensors`, and the kernel log of a reload:
+
+  ```bash
+  sudo modprobe -r it8612
+  sudo modprobe it8612
+  sudo dmesg | tail -n 50
+  ```
+
 - if possible, a dump of the environment controller (read-only), taken at rest and again under load:
 
   ```bash

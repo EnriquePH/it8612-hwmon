@@ -67,7 +67,7 @@
 #define EC_REG_FAN_LOW(n)	(0x0d + (n))
 #define EC_REG_FAN_HIGH(n)	(0x18 + (n))
 #define EC_REG_TEMP(n)		(0x29 + (n))
-#define EC_TEMP_NO_SENSOR	-128	/* register reads 0x80 */
+#define EC_TEMP_NO_SENSOR	0x80	/* raw value: no sensor or no data */
 
 /* Tachometer: 16-bit count of a 1350000 / 2 Hz clock per revolution */
 #define EC_FAN_COUNT_INVALID	0x0000	/* not a valid reading */
@@ -144,9 +144,10 @@ static u8 env_read(struct it8612_data *data, u8 reg)
  * Read the 16-bit tachometer count. It is read low byte first, as in it87.
  * The chip may update the counter between the two byte reads; reading the
  * low byte again tells whether it did, and the pair is read again if so.
+ * If the counter never holds still, return -EAGAIN rather than a torn value.
  */
-static unsigned int it8612_read_fan_count(struct it8612_data *data,
-					  int channel)
+static int it8612_read_fan_count(struct it8612_data *data, int channel,
+				 unsigned int *count)
 {
 	unsigned int low, high;
 	int i;
@@ -154,10 +155,12 @@ static unsigned int it8612_read_fan_count(struct it8612_data *data,
 	for (i = 0; i < EC_FAN_READ_TRIES; i++) {
 		low = env_read(data, EC_REG_FAN_LOW(channel));
 		high = env_read(data, EC_REG_FAN_HIGH(channel));
-		if (env_read(data, EC_REG_FAN_LOW(channel)) == low)
-			break;
+		if (env_read(data, EC_REG_FAN_LOW(channel)) == low) {
+			*count = high << 8 | low;
+			return 0;
+		}
 	}
-	return high << 8 | low;
+	return -EAGAIN;
 }
 
 /* Convert a tachometer count to rpm, as in it87 */
@@ -197,25 +200,28 @@ static int it8612_read(struct device *dev, enum hwmon_sensor_types type,
 {
 	struct it8612_data *data = dev_get_drvdata(dev);
 	unsigned int count;
-	s8 temp;
+	int err;
+	u8 raw;
 
 	switch (type) {
 	case hwmon_temp:
 		if (attr != hwmon_temp_input || channel >= NUM_TEMP)
 			return -EOPNOTSUPP;
 		mutex_lock(&data->lock);
-		temp = env_read(data, EC_REG_TEMP(channel));
+		raw = env_read(data, EC_REG_TEMP(channel));
 		mutex_unlock(&data->lock);
-		if (temp == EC_TEMP_NO_SENSOR)
+		if (raw == EC_TEMP_NO_SENSOR)
 			return -ENODATA;
-		*val = temp * 1000L;
+		*val = (s8)raw * 1000L;	/* two's complement, degrees C */
 		return 0;
 	case hwmon_fan:
 		if (attr != hwmon_fan_input || channel >= NUM_FAN)
 			return -EOPNOTSUPP;
 		mutex_lock(&data->lock);
-		count = it8612_read_fan_count(data, channel);
+		err = it8612_read_fan_count(data, channel, &count);
 		mutex_unlock(&data->lock);
+		if (err)
+			return err;
 		return it8612_fan_rpm(count, val);
 	default:
 		return -EOPNOTSUPP;

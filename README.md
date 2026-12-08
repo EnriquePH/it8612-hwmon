@@ -180,8 +180,10 @@ echo it8612 | sudo tee /etc/modules-load.d/it8612.conf
 If you used the `it87 force_id` workaround, remove its configuration (for
 example the `options it87 force_id=…` line in `/etc/modprobe.d/`).
 
-Upgrade to a new release (`dkms-install` removes the previous version first),
-then reload the module:
+Upgrade to a new release, then reload the module. `dkms-install` installs the
+new version first and removes the other versions only once it has installed,
+so a failed build leaves the working one in place; running it again for the
+same version reinstalls it:
 
 ```bash
 git pull
@@ -189,8 +191,8 @@ sudo make dkms-install
 sudo modprobe -r it8612 && sudo modprobe it8612
 ```
 
-Uninstall: `sudo make dkms-remove` and delete
-`/etc/modules-load.d/it8612.conf`.
+Uninstall: `sudo make dkms-purge` (every version; `dkms-remove` removes only
+the version in the checkout) and delete `/etc/modules-load.d/it8612.conf`.
 
 ### Development
 
@@ -205,7 +207,7 @@ described in `Kbuild`; project settings and targets are in `project.mk`.
 | Parameter | Default | Use |
 | --- | --- | --- |
 | `force_id` | 0 | Treat another ITE chip (ID `0x86xx` or `0x87xx`) as an IT8612E, with a warning in the log (testing only) |
-| `ignore_resource_conflict` | false | Load even if ACPI claims the controller's ports, with a warning in the log |
+| `ignore_resource_conflict` | false | Skip the ACPI resource check, with a warning in the log. The ports must still be free: if another driver holds them, loading fails with `-EBUSY`. Not yet tested on a board with such a conflict |
 
 ## Troubleshooting
 

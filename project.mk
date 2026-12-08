@@ -23,31 +23,56 @@ LINT_CMD := if [ -n "$(CHECKPATCH)" ]; then \
 # warning in the source or modpost warning (not on kbuild's notes about the toolchain, e.g. a different gcc)
 WARNING_RE := \.[ch]:[0-9]+:[0-9]+: warning:|WARNING: modpost
 TEST_CMD := out=$$($(KBUILD) W=1 modules 2>&1) || { echo "$$out"; exit 1; }; echo "$$out"; ! grep -Eq '$(WARNING_RE)' <<<"$$out"
-# release: set the version in the source, dkms.conf and here
-VERSION_CMD := sed -i 's/MODULE_VERSION("[^"]*")/MODULE_VERSION("$(VERSION)")/' it8612.c && \
+# release: check the version format, set it in the source, dkms.conf,
+# CITATION.cff and here, then check that every file has it
+VERSION_CMD := [[ "$(VERSION)" =~ ^[0-9]+\.[0-9]+\.[0-9]+$$ ]] || \
+		{ echo "VERSION must be x.y.z, got '$(VERSION)'"; exit 1; }; \
+	sed -i 's/MODULE_VERSION("[^"]*")/MODULE_VERSION("$(VERSION)")/' it8612.c && \
 	sed -i 's/^PACKAGE_VERSION=.*/PACKAGE_VERSION="$(VERSION)"/' dkms.conf && \
-	sed -i 's/^MODULE_VERSION := .*/MODULE_VERSION := $(VERSION)/' project.mk
+	sed -i 's/^version: .*/version: $(VERSION)/' CITATION.cff && \
+	sed -i 's/^MODULE_VERSION := .*/MODULE_VERSION := $(VERSION)/' project.mk && \
+	grep -q 'MODULE_VERSION("$(VERSION)")' it8612.c && \
+	grep -qx 'PACKAGE_VERSION="$(VERSION)"' dkms.conf && \
+	grep -qx 'version: $(VERSION)' CITATION.cff && \
+	grep -qx 'MODULE_VERSION := $(VERSION)' project.mk || \
+		{ echo "The version was not set in every file"; exit 1; }
 
 DKMS_SRC := /usr/src/it8612-$(MODULE_VERSION)
 
-.PHONY: dkms-install dkms-remove
+.PHONY: dkms-install dkms-remove dkms-purge
 
-dkms-install: ## Install with DKMS, rebuilt for every new kernel (as root); replaces any other installed version
-	@for v in $$(dkms status -m it8612 2>/dev/null | sed -n 's|^it8612/\([^,:]*\).*|\1|p' | sort -u); do \
-		if [ "$$v" != "$(MODULE_VERSION)" ]; then \
-			echo "Removing it8612 $$v"; dkms remove -m it8612 -v "$$v" --all && rm -rf "/usr/src/it8612-$$v"; \
-		fi; \
-	done
+# Versions of it8612 registered in DKMS on this machine (shell code)
+DKMS_VERSIONS = $$(dkms status -m it8612 2>/dev/null | \
+	sed -n 's|^it8612/\([^,:]*\).*|\1|p' | sort -u)
+
+dkms-install: ## Install with DKMS (as root); other versions are removed only after this one installs
+	@if [ -n "$$(dkms status -m it8612 -v $(MODULE_VERSION) 2>/dev/null)" ]; then \
+		echo "Reinstalling it8612 $(MODULE_VERSION)"; \
+		dkms remove -m it8612 -v $(MODULE_VERSION) --all; \
+	fi
+	rm -rf $(DKMS_SRC)
 	mkdir -p $(DKMS_SRC)
 	cp it8612.c Kbuild Makefile project.mk dkms.conf $(DKMS_SRC)/
 	dkms add -m it8612 -v $(MODULE_VERSION)
 	dkms install -m it8612 -v $(MODULE_VERSION)
+	@for v in $(DKMS_VERSIONS); do \
+		if [ "$$v" != "$(MODULE_VERSION)" ]; then \
+			echo "Removing it8612 $$v"; \
+			dkms remove -m it8612 -v "$$v" --all && rm -rf "/usr/src/it8612-$$v"; \
+		fi; \
+	done
 	@if command -v dpkg-query >/dev/null && ! dpkg-query -W -f='$${db:Status-Abbrev} $${Package}\n' 'linux-headers-*' 2>/dev/null \
 		| awk '$$1 == "ii" && $$2 !~ /[0-9]+\.[0-9]+/ { found = 1 } END { exit !found }'; then \
 		echo "WARNING: no kernel headers metapackage (linux-headers-amd64, linux-headers-generic...) is installed:"; \
 		echo "         DKMS will not rebuild it8612 for the next kernel. Install the one for your distribution."; \
 	fi
 
-dkms-remove: ## Remove the DKMS module (as root)
+dkms-remove: ## Remove this version from DKMS (as root)
 	dkms remove -m it8612 -v $(MODULE_VERSION) --all
 	rm -rf $(DKMS_SRC)
+
+dkms-purge: ## Remove every version of it8612 from DKMS (as root)
+	@for v in $(DKMS_VERSIONS); do \
+		echo "Removing it8612 $$v"; \
+		dkms remove -m it8612 -v "$$v" --all && rm -rf "/usr/src/it8612-$$v"; \
+	done
