@@ -21,11 +21,14 @@ jobs:
       - name: Build with W=1 (fails on any warning)
         run: make test
       - name: checkpatch.pl --strict
+        # From a fixed kernel tag: a change upstream cannot turn CI red
+        env:
+          CHECKPATCH_TAG: v6.12
         run: |
           mkdir -p "$RUNNER_TEMP/cp"
           for f in checkpatch.pl spelling.txt const_structs.checkpatch; do
             curl -fsSL -o "$RUNNER_TEMP/cp/$f" \
-              "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/scripts/$f"
+              "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/scripts/$f?h=$CHECKPATCH_TAG"
           done
           make lint CHECKPATCH="perl $RUNNER_TEMP/cp/checkpatch.pl"
 

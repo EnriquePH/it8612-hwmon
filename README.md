@@ -180,10 +180,11 @@ echo it8612 | sudo tee /etc/modules-load.d/it8612.conf
 If you used the `it87 force_id` workaround, remove its configuration (for
 example the `options it87 force_id=…` line in `/etc/modprobe.d/`).
 
-Upgrade to a new release, then reload the module. `dkms-install` installs the
-new version first and removes the other versions only once it has installed,
-so a failed build leaves the working one in place; running it again for the
-same version reinstalls it:
+Upgrade to a new release, then reload the module. `dkms-install` first builds
+a scratch copy and stops, leaving DKMS as it was, if that fails; it then
+installs the new version and removes the other versions only once it has
+installed, so a failed build leaves the working one in place. Running it again
+for the same version reinstalls it:
 
 ```bash
 git pull

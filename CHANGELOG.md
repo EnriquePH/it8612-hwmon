@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `make dkms-install` builds a scratch copy before it touches DKMS: if the
+  build fails, the installed version is kept, also when reinstalling the same
+  version.
+- CI takes `checkpatch.pl` from the kernel tag `v6.12` instead of `master`, so
+  a change upstream cannot turn it red.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed

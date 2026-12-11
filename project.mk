@@ -46,6 +46,13 @@ DKMS_VERSIONS = $$(dkms status -m it8612 2>/dev/null | \
 	sed -n 's|^it8612/\([^,:]*\).*|\1|p' | sort -u)
 
 dkms-install: ## Install with DKMS (as root); other versions are removed only after this one installs
+	@# Build a scratch copy first: if it fails, DKMS is left as it was
+	@tmp=$$(mktemp -d) && \
+	trap '[ -d "$$tmp" ] && rm -rf -- "$$tmp"' EXIT && \
+	cp it8612.c Kbuild "$$tmp"/ && \
+	out=$$($(MAKE) -C $(KDIR) M="$$tmp" modules 2>&1) || \
+		{ echo "$$out"; echo "it8612 does not build: DKMS not changed"; \
+		exit 1; }
 	@if [ -n "$$(dkms status -m it8612 -v $(MODULE_VERSION) 2>/dev/null)" ]; then \
 		echo "Reinstalling it8612 $(MODULE_VERSION)"; \
 		dkms remove -m it8612 -v $(MODULE_VERSION) --all; \
