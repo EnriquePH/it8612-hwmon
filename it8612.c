@@ -2,6 +2,8 @@
 /*
  * it8612 - read-only hwmon driver for the ITE IT8612E Super I/O (ID 0x8612).
  *
+ * SPDX-FileCopyrightText: 2026 Enrique Pérez Herrero
+ *
  * The IT8612E is not supported by the in-kernel it87 driver. Its environment
  * controller uses the register map of the IT87 family (IT8603E/IT8613E), which
  * was checked on an HP Pavilion 500-526ns (board 2B35) by dumping the registers

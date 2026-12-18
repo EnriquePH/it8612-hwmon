@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 Enrique Pérez Herrero
 # GitHub Pages site (Jekyll): https://enriqueph.github.io/it8612-hwmon/
 # The home page is README.md.
 title: it8612-hwmon

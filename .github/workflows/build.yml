@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 Enrique Pérez Herrero
 # Build the module against real kernel headers, with extra warnings, and check the kernel coding style.
 name: build
 

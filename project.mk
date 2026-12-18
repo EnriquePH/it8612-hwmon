@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 Enrique Pérez Herrero
 # Project-specific make settings and targets (the repo owns this file).
 # The Makefile (managed by the template) includes it first; any *_CMD set here
 # is what its target runs (empty = not applicable). Extra targets: add "## help".
@@ -15,8 +17,11 @@ CHECKPATCH ?= $(firstword $(wildcard $(KDIR)/scripts/checkpatch.pl) \
 
 BUILD_CMD := $(KBUILD) modules
 CLEAN_CMD := $(KBUILD) clean
-# lint: kernel coding style, without the kernel tree
-LINT_CMD := if [ -n "$(CHECKPATCH)" ]; then \
+# lint: licence headers (REUSE 3.3), then kernel coding style, without
+# the kernel tree
+REUSE := $(shell command -v uvx >/dev/null && echo uvx reuse || echo pipx run reuse)
+LINT_CMD := $(REUSE) lint -q && \
+	if [ -n "$(CHECKPATCH)" ]; then \
 	$(CHECKPATCH) --no-tree --strict -f it8612.c; \
 	else echo "checkpatch.pl not found: make lint CHECKPATCH=/path/to/linux/scripts/checkpatch.pl"; exit 1; fi
 # test: no unit tests for a hardware driver; build with extra warnings (W=1) and fail on any compiler

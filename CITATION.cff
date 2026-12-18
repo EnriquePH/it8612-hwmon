@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 Enrique Pérez Herrero
 cff-version: 1.2.0
 message: >-
   If you use this driver in research, teaching or other work, please cite it

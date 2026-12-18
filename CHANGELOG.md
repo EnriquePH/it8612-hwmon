@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- REUSE 3.3: an SPDX licence and copyright header in every file that takes
+  comments, `REUSE.toml` for the rest (and for the template's `Makefile`),
+  and the licence text in `LICENSES/`; `make lint`, and so CI, runs
+  `reuse lint` before checkpatch.
+
 - README: what the HP 2B35 BIOS (module `SmartFan`) writes to the chip:
   base addresses, tachometers, temperature modes (temperature 3 from the
   APU over SB-TSI), automatic PWM and fan curves.
