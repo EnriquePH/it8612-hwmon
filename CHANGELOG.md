@@ -6,13 +6,16 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-18
+
+No change in what the driver reads: documentation, licensing and tooling.
+
 ### Added
 
 - REUSE 3.3: an SPDX licence and copyright header in every file that takes
   comments, `REUSE.toml` for the rest (and for the template's `Makefile`),
   and the licence text in `LICENSES/`; `make lint`, and so CI, runs
   `reuse lint` before checkpatch.
-
 - README: what the HP 2B35 BIOS (module `SmartFan`) writes to the chip:
   base addresses, tachometers, temperature modes (temperature 3 from the
   APU over SB-TSI), automatic PWM and fan curves.
@@ -29,6 +32,7 @@ All notable changes to this project are listed here. The format follows
   version.
 - CI takes `checkpatch.pl` from the kernel tag `v6.12` instead of `master`, so
   a change upstream cannot turn it red.
+- `CITATION.cff`: the author is Enrique Pérez Herrero (was ENERGYCODE).
 
 ## [0.4.0] - 2026-12-08
 
@@ -101,7 +105,8 @@ All notable changes to this project are listed here. The format follows
 - Build with `make build` (`make` lists the targets: `lint` runs `checkpatch.pl`, `test` builds with `W=1`); the
   kernel build is described in `Kbuild`.
 
-[Unreleased]: https://github.com/EnriquePH/it8612-hwmon/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/EnriquePH/it8612-hwmon/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/EnriquePH/it8612-hwmon/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/EnriquePH/it8612-hwmon/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/EnriquePH/it8612-hwmon/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/EnriquePH/it8612-hwmon/compare/v0.2.0...v0.3.0
