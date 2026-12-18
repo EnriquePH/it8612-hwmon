@@ -12,7 +12,7 @@ abstract: >-
 authors:
   - family-names: Pérez Herrero
     given-names: Enrique
-version: 0.4.0
+version: 0.4.1
 date-released: 2026-12-18
 url: https://github.com/EnriquePH/it8612-hwmon
 repository-code: https://github.com/EnriquePH/it8612-hwmon
