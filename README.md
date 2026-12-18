@@ -99,13 +99,31 @@ load on all CPU cores and while cooling down:
 | Environment controller: logical device 4, base `0x600`, ports base + 5 / + 6 | Checked |
 | Temperatures 1–3 (`0x29`–`0x2b`) and what they measure on that board | Checked (table above) |
 | Fan 2 and fan 3 tachometers (`0x0e`/`0x19`, `0x0f`/`0x1a`) | Checked |
-| Fan 1 tachometer (`0x0d`/`0x18`) | Inferred: nothing is connected on that board |
-| Bits 4–6 of `0x13` enable the tachometers | Inferred from the IT87 family; consistent with that board |
+| Fan 1 tachometer (`0x0d`/`0x18`) | Enabled by the BIOS; reads `0xffff`: nothing is connected on that board |
+| Bits 4–6 of `0x13` enable the tachometers | Inferred from the IT87 family; the BIOS writes `0x70` |
 | Configuration port `0x4e` and its enter key | Port not seen; the key (`… 0xaa` at `0x4e`) is also in the HP 2B35 firmware's ACPI code |
 | Rpm formula and the meaning of counts `0` and `0xffff` | Inferred from `it87`; rpm match the table above |
 | Whether the counter can change between its two byte reads | Not known; the driver re-reads to be safe |
 
 Other boards may wire the chip differently: only the HP 2B35 has been tested.
+
+### What the BIOS writes to the chip
+
+The BIOS of the HP 2B35 (80.06, read with `flashrom -r`) sets the chip up
+in a DXE module named `SmartFan`. Disassembled, it writes:
+
+| Where | Writes | Reading (IT87 family map) |
+| --- | --- | --- |
+| Configuration, LDN 4 | `0x30` = 1, `0x60`–`0x61` = `0x0600`, `0x62`–`0x63` = `0x0610` | Environment controller on, base `0x600`; second range `0x610` |
+| `0x13` | `0x70` | Fan 1–3 tachometers enabled (fan 1 too: nothing is connected to it) |
+| `0x50` | `0xff` | All voltage inputs enabled; no voltage limits are written |
+| `0x51` | `0x0a` | Temperature 1 thermistor, temperature 2 diode |
+| `0x98`–`0x9e` | `0x99` = `0x98` or `0x99` (the chip has `0x99`) | Temperature 3 read from the APU over AMD SB-TSI (address `0x98`): that is why it equals `k10temp`'s Tctl |
+| `0x15`–`0x17` | `0x82` | PWM 1–3 automatic (SmartGuardian), driven by temperature 3 |
+| `0x60`–`0x75` | e.g. fan 1: start 30 °C, start PWM `0x33` | Automatic fan curves; the BIOS has more than one set, and the chip shows a different one for fans 2 and 3 |
+
+The values written are checked (they are in the running chip too); what
+each register means comes from the IT87 family, as the rest of the map.
 
 ### What the firmware does with the chip (ACPI)
 

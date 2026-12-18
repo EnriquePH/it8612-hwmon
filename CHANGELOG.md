@@ -8,6 +8,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- README: what the HP 2B35 BIOS (module `SmartFan`) writes to the chip:
+  base addresses, tachometers, temperature modes (temperature 3 from the
+  APU over SB-TSI), automatic PWM and fan curves.
 - README: what the HP 2B35 firmware's ACPI code does with the chip. It
   reserves the ports, has no operation region on the environment
   controller (no resource conflict), and uses the configuration ports only
