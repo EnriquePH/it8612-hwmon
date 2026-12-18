@@ -6,6 +6,14 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- README: what the HP 2B35 firmware's ACPI code does with the chip. It
+  reserves the ports, has no operation region on the environment
+  controller (no resource conflict), and uses the configuration ports only
+  for device status and suspend and resume. The `0x4e` enter key appears in
+  that code too.
+
 ### Changed
 
 - `make dkms-install` builds a scratch copy before it touches DKMS: if the

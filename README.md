@@ -101,11 +101,28 @@ load on all CPU cores and while cooling down:
 | Fan 2 and fan 3 tachometers (`0x0e`/`0x19`, `0x0f`/`0x1a`) | Checked |
 | Fan 1 tachometer (`0x0d`/`0x18`) | Inferred: nothing is connected on that board |
 | Bits 4–6 of `0x13` enable the tachometers | Inferred from the IT87 family; consistent with that board |
-| Configuration port `0x4e` and its enter key | Inferred from `it87`; not seen |
+| Configuration port `0x4e` and its enter key | Port not seen; the key (`… 0xaa` at `0x4e`) is also in the HP 2B35 firmware's ACPI code |
 | Rpm formula and the meaning of counts `0` and `0xffff` | Inferred from `it87`; rpm match the table above |
 | Whether the counter can change between its two byte reads | Not known; the driver re-reads to be safe |
 
 Other boards may wire the chip differently: only the HP 2B35 has been tested.
+
+### What the firmware does with the chip (ACPI)
+
+The ACPI tables of the HP 2B35 (BIOS 80.06, DSDT and SSDTs decompiled with
+`iasl`) show that:
+
+- The ports are reserved as motherboard resources (`SIO1`, `PNP0C02`):
+  `0x2e`–`0x2f`, `0x600`–`0x60f` and `0x610`–`0x61f`. That is only a
+  reservation; `/proc/ioports` shows `0605-0606 : it8612` inside it.
+- No ACPI operation region covers the environment controller (`0x600` and
+  up), so there is no resource conflict and the firmware never reads the
+  sensors while the driver runs.
+- The firmware does use the configuration ports: an operation region on
+  `0x2e`–`0x2f`, behind its own mutex, for the status and resources of the
+  chip's other devices, and at suspend and resume, where it sets wake
+  events in registers `0xf0`–`0xf2` of logical device 4. The driver touches
+  those ports only while loading.
 
 ## What it exposes
 
